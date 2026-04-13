@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traya V2 Growth Intelligence Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --navy:#163a5f; --blue:#2e75b6; --blue2:#5b9bd5; --pale:#eaf2fb;
+  --green:#2f855a; --greenbg:#e6f4ea; --amber:#d97706; --amberbg:#fff3d6;
+  --red:#c0392b; --redbg:#fdecea; --slate:#475569; --bg:#f4f7fb; --card:#ffffff; --line:#d8e0ea;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:#1f2937}
+.header{background:linear-gradient(135deg,var(--navy),#1f5f99);color:#fff;padding:20px 28px;display:flex;justify-content:space-between;align-items:flex-end;gap:18px;position:sticky;top:0;z-index:30;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.header h1{margin:0;font-size:22px;letter-spacing:.2px}
+.header p{margin:4px 0 0;font-size:12px;opacity:.82}
+.badge{padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25)}
+.main{padding:22px 26px 36px;display:flex;flex-direction:column;gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpi{background:var(--card);padding:14px 16px;border-radius:12px;box-shadow:0 2px 10px rgba(15,23,42,.06);border-left:4px solid var(--blue)}
+.kpi.green{border-left-color:var(--green)} .kpi.amber{border-left-color:var(--amber)} .kpi.red{border-left-color:var(--red)}
+.kpi .label{font-size:11px;text-transform:uppercase;color:#64748b;font-weight:700;letter-spacing:.5px}
+.kpi .value{font-size:26px;font-weight:800;color:var(--navy);margin-top:4px}
+.kpi .sub{font-size:11px;color:#64748b;margin-top:6px;line-height:1.35}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab-btn{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:var(--slate)}
+.tab-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tab{display:none} .tab.active{display:block}
+.grid{display:grid;gap:16px}
+.grid.two{grid-template-columns:1.25fr .95fr}
+.grid.three{grid-template-columns:1fr 1fr 1fr}
+.card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 2px 12px rgba(15,23,42,.06)}
+.card h3{margin:0 0 12px;color:var(--navy);font-size:13px;text-transform:uppercase;letter-spacing:.65px}
+canvas{max-width:100%;max-height:320px}
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th{text-align:left;background:var(--navy);color:#fff;padding:8px 10px;font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+.table td{padding:8px 10px;border-bottom:1px solid #edf2f7;vertical-align:top}
+.table tr:hover td{background:#f8fbff}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700}
+.pill.green{background:var(--greenbg);color:var(--green)} .pill.amber{background:var(--amberbg);color:var(--amber)} .pill.red{background:var(--redbg);color:var(--red)}
+.insight-list{display:flex;flex-direction:column;gap:10px}
+.insight{padding:12px 13px;border-radius:12px;border-left:4px solid var(--navy);background:#f8fbff;font-size:12px;line-height:1.5}
+.insight.amber{border-left-color:var(--amber);background:var(--amberbg)} .insight.red{border-left-color:var(--red);background:var(--redbg)} .insight.green{border-left-color:var(--green);background:var(--greenbg)}
+.metric-slab{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slab{padding:14px;border-radius:12px;background:#f8fafc;border:1px solid var(--line)}
+.slab .big{font-size:22px;font-weight:800;color:var(--navy)} .slab .cap{font-size:11px;color:#64748b;margin-top:4px}
+.footer-note{font-size:11px;color:#64748b;padding:2px 2px 0}
+@media (max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)} .grid.two,.grid.three{grid-template-columns:1fr}}
+@media (max-width:720px){.kpis{grid-template-columns:1fr} .header{padding:18px;align-items:flex-start;flex-direction:column} .main{padding:18px}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>Traya V2 — Growth Intelligence Dashboard</h1>
+    <p>Integrated with original command-centre logic + website, Google Ads, and Meta campaign inputs through Mar 2026</p>
+  </div>
+  <div class="badge">Updated build | Data coverage: Dec 2024–Mar 2026 website, 2021/2022/2023/2025 Google, 2023–Q1 2026 Meta</div>
+</div>
+
+<div class="main">
+  <div class="kpis">
+    <div class="kpi green"><div class="label">Website Sessions</div><div class="value">19,984</div><div class="sub">Mar 2026 | +1047% vs Dec 2024 baseline</div></div>
+    <div class="kpi green"><div class="label">Unique Visitors</div><div class="value">18,245</div><div class="sub">Mar 2026 | audience scaled +1346% from baseline</div></div>
+    <div class="kpi red"><div class="label">Bounce Rate</div><div class="value">66.7%</div><div class="sub">+34.6 pts vs Dec 2024; quality needs active monitoring</div></div>
+    <div class="kpi green"><div class="label">Avg Time on Page</div><div class="value">71.4s</div><div class="sub">Deep engagement improved from 0.46s to 71.38s</div></div>
+    <div class="kpi amber"><div class="label">Google 2025 Conversions</div><div class="value">31</div><div class="sub">CTR 5.82% | Avg CPC ₹3.43</div></div>
+    <div class="kpi amber"><div class="label">Meta Q1 2026 Reach</div><div class="value">3,898,773</div><div class="sub">17,489,820 impressions | freq 4.49x</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('exec', this)">Executive Summary</button>
+    <button class="tab-btn" onclick="showTab('website', this)">Website Intelligence</button>
+    <button class="tab-btn" onclick="showTab('google', this)">Google Ads</button>
+    <button class="tab-btn" onclick="showTab('meta', this)">Meta Campaigns</button>
+    <button class="tab-btn" onclick="showTab('actions', this)">Action Deck</button>
+  </div>
+
+  <div id="tab-exec" class="tab active">
+    <div class="grid two">
+      <div class="card">
+        <h3>Integrated Growth View</h3>
+        <canvas id="execMix"></canvas>
+        <div class="footer-note">The story is mixed: traffic scale and on-site engagement improved sharply, but bounce also moved materially higher after Aug 2025, suggesting targeting/message quality became less consistent as volume scaled.</div>
+      </div>
+      <div class="card">
+        <h3>Management Readout</h3>
+        <div class="insight-list">
+          <div class="insight green"><strong>Scale achieved:</strong> Website sessions expanded from 1,742 in Dec 2024 to 19,984 in Mar 2026, while unique visitors grew from 1,262 to 18,245.</div>
+          <div class="insight amber"><strong>Quality caution:</strong> Bounce rate was in the high-20s/low-30s through Jul 2025, then stepped up materially from Aug 2025 onward. This looks like a scale-versus-quality tradeoff rather than a simple traffic win.</div>
+          <div class="insight amber"><strong>Google reset:</strong> Google totals show strong historical conversion volume in 2021–2022, but far lighter conversion output in 2023 and 2025. Cost efficiency improved, but volume is not yet back.</div>
+          <div class="insight green"><strong>Meta as awareness engine:</strong> Meta reach and impressions remain large, especially in 2024–2025. Frequency has moderated from 6.90x in 2023 to 4.49x in Q1 2026, reducing overexposure risk.</div>
+          <div class="insight red"><strong>Commercial implication:</strong> The overall dashboard should now separate <em>scale KPIs</em> from <em>intent KPIs</em>. Otherwise high reach / high sessions can hide lower downstream efficiency.</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid three" style="margin-top:16px">
+      <div class="card"><h3>Best Website Moment</h3><div class="metric-slab"><div class="slab"><div class="big">Jan 2026</div><div class="cap">Peak sessions month</div></div><div class="slab"><div class="big">20,289</div><div class="cap">Sessions</div></div><div class="slab"><div class="big">19,860</div><div class="cap">Visitors</div></div></div></div>
+      <div class="card"><h3>Lowest Bounce Month</h3><div class="metric-slab"><div class="slab"><div class="big">Mar 2025</div><div class="cap">Best quality month</div></div><div class="slab"><div class="big">27.3%</div><div class="cap">Bounce rate</div></div><div class="slab"><div class="big">2.0s</div><div class="cap">Avg time on page</div></div></div></div>
+      <div class="card"><h3>Deepest Engagement Month</h3><div class="metric-slab"><div class="slab"><div class="big">Jan 2026</div><div class="cap">Longest time on page</div></div><div class="slab"><div class="big">73.2s</div><div class="cap">Avg time</div></div><div class="slab"><div class="big">66.9%</div><div class="cap">Bounce at same point</div></div></div></div>
+    </div>
+  </div>
+
+  <div id="tab-website" class="tab">
+    <div class="grid two">
+      <div class="card"><h3>Traffic Scale — Sessions vs Visitors</h3><canvas id="websiteTraffic"></canvas></div>
+      <div class="card"><h3>Engagement Quality — Bounce vs Time on Page</h3><canvas id="websiteQuality"></canvas></div>
+    </div>
+    <div class="grid two" style="margin-top:16px">
+      <div class="card">
+        <h3>Website Readout</h3>
+        <div class="insight-list">
+          <div class="insight green"><strong>Traffic inflection:</strong> The major scale jump starts in May 2025 and remains elevated through Mar 2026.</div>
+          <div class="insight amber"><strong>Quality breakpoint:</strong> Bounce rises sharply from Aug 2025, even though time on page keeps improving. That combination usually means the site is engaging the right users better, but also attracting more mismatched traffic at the top.</div>
+          <div class="insight red"><strong>Immediate test:</strong> Split landing pages by intent cluster — capital appreciation / NRI / villa / apartment — instead of routing broader traffic into a shared experience.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Metrics to Add Into Original Dashboard</h3>
+        <table class="table">
+          <thead><tr><th>New Metric</th><th>Why it matters</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Top-of-funnel quality index</td><td>Combines bounce, time on page, and visitor depth</td><td><span class="pill amber">Add in V2</span></td></tr>
+            <tr><td>Intent-segment landing performance</td><td>Separates villa/apartment/NRI traffic quality</td><td><span class="pill red">Critical</span></td></tr>
+            <tr><td>Traffic-to-lead leakage</td><td>Shows where sessions are not becoming qualified leads</td><td><span class="pill red">Critical</span></td></tr>
+            <tr><td>Organic vs paid dependency</td><td>Helps identify media-supported spikes</td><td><span class="pill amber">Needs source tagging</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-google" class="tab">
+    <div class="grid two">
+      <div class="card"><h3>Google Annual Trend</h3><canvas id="googleTrend"></canvas></div>
+      <div class="card"><h3>Efficiency Reset — CTR vs Avg CPC</h3><canvas id="googleEfficiency"></canvas></div>
+    </div>
+    <div class="grid two" style="margin-top:16px">
+      <div class="card">
+        <h3>Top Google Campaigns — 2025</h3>
+        <table class="table">
+          <thead><tr><th>Campaign</th><th>Conv.</th><th>Clicks</th><th>Impr.</th><th>Avg CPC</th></tr></thead>
+          <tbody><tr><td>Website traffic-Performance Max-1-17-09-2025</td><td>21</td><td>729</td><td>25,737</td><td>5.3</td></tr>
+<tr><td>KEYWORDS CAMPAIGN</td><td>10</td><td>305</td><td>2,286</td><td>11.9</td></tr>
+<tr><td>Google Tv - 2025-11-13</td><td>0</td><td>5,873</td><td>89,831</td><td>1.1</td></tr>
+<tr><td>YOUTUBE AD -  MAY - 2025</td><td>0</td><td>1,746</td><td>31,230</td><td>2.4</td></tr>
+<tr><td>KMV Spaces_Global_Search</td><td>0</td><td>303</td><td>4,894</td><td>42.0</td></tr>
+<tr><td>LEADS-DISPLAY-JUNE-CAMP</td><td>0</td><td>0</td><td>0</td><td>0.0</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Reference: High-volume Google Year — 2021</h3>
+        <table class="table">
+          <thead><tr><th>Campaign</th><th>Conv.</th><th>Clicks</th><th>Impr.</th><th>Avg CPC</th></tr></thead>
+          <tbody><tr><td>KMV Spaces_Vijayawada_AP_Search</td><td>749</td><td>22,086</td><td>1,836,280</td><td>17.6</td></tr>
+<tr><td>KMV Spaces_ Metropolitan Cities_ Search</td><td>334</td><td>10,778</td><td>1,241,748</td><td>38.5</td></tr>
+<tr><td>KMV Spaces_Global_Search</td><td>177</td><td>2,664</td><td>38,682</td><td>109.4</td></tr>
+<tr><td>Display-Smart-June21</td><td>59</td><td>55,319</td><td>1,592,330</td><td>1.4</td></tr>
+<tr><td>Premium Builders in Hyderabad</td><td>2</td><td>41</td><td>960</td><td>1.6</td></tr>
+<tr><td>KMVSpaces_ Search_Metropolitan_cities</td><td>1</td><td>6</td><td>138</td><td>29.6</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Google Interpretation</h3>
+      <div class="insight-list">
+        <div class="insight amber"><strong>Efficiency improved materially:</strong> Avg CPC moved down from ₹14–16 in 2021–2022 to ₹3.81 in 2023 and ₹3.43 in 2025.</div>
+        <div class="insight red"><strong>But volume is not back:</strong> Conversions fell from 1,322 in 2021 and 770 in 2022 to just 31 in 2025 in the file provided.</div>
+        <div class="insight amber"><strong>Dashboard implication:</strong> show Google in two layers — <em>cost efficiency</em> and <em>conversion recovery</em>. Low CPC alone is not success if total conversion throughput remains thin.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-meta" class="tab">
+    <div class="grid two">
+      <div class="card"><h3>Meta Annual Reach & Impressions</h3><canvas id="metaScale"></canvas></div>
+      <div class="card"><h3>Exposure Frequency</h3><canvas id="metaFreq"></canvas></div>
+    </div>
+    <div class="grid two" style="margin-top:16px">
+      <div class="card">
+        <h3>Top Meta Campaigns — Q1 2026</h3>
+        <table class="table">
+          <thead><tr><th>Campaign</th><th>Results</th><th>Reach</th><th>Impr.</th></tr></thead>
+          <tbody><tr><td>Brand - FEB - 26</td><td>25,959</td><td>1,157,534</td><td>4,298,601</td></tr>
+<tr><td>Brand - MARCH - 26</td><td>25,049</td><td>1,437,453</td><td>4,048,926</td></tr>
+<tr><td>Brand - Jan - 26</td><td>21,604</td><td>982,098</td><td>3,886,684</td></tr>
+<tr><td>Short Boost</td><td>5,577</td><td>88,906</td><td>107,757</td></tr>
+<tr><td>USA CAMP - FEB</td><td>1,187</td><td>17,818</td><td>134,084</td></tr>
+<tr><td>USA CAMP - MARCH</td><td>1,012</td><td>17,657</td><td>106,380</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Top Meta Campaigns — 2024</h3>
+        <table class="table">
+          <thead><tr><th>Campaign</th><th>Results</th><th>Reach</th><th>Impr.</th></tr></thead>
+          <tbody><tr><td>BRANDING Camp Oct 24</td><td>9,244,807</td><td>9,244,807</td><td>45,187,653</td></tr>
+<tr><td>BRANDING Camp Nov-24</td><td>4,022,235</td><td>4,022,235</td><td>8,983,935</td></tr>
+<tr><td>BRANDING Camp - DEC - 24</td><td>3,530,887</td><td>3,530,887</td><td>7,943,332</td></tr>
+<tr><td>content creator camp</td><td>1,643,133</td><td>1,643,133</td><td>1,817,488</td></tr>
+<tr><td>click vivaan campaign</td><td>487,840</td><td>487,840</td><td>494,080</td></tr>
+<tr><td>job - 27th- Awareness campaign</td><td>324,743</td><td>324,743</td><td>324,743</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Meta Interpretation</h3>
+      <div class="insight-list">
+        <div class="insight green"><strong>Strong awareness engine:</strong> Meta delivered very large scale in 2024 and 2025, with 16,794,847 reach in 2024 and 11,679,164 in 2025.</div>
+        <div class="insight amber"><strong>Use caution with “Results”:</strong> the platform file appears to mix objective types, so results should be treated as platform outcome counts, not always direct leads.</div>
+        <div class="insight red"><strong>Dashboard implication:</strong> Meta should be split into branding/engagement vs lead-generation views. Otherwise awareness campaigns can distort performance comparisons against lead campaigns.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-actions" class="tab">
+    <div class="grid two">
+      <div class="card">
+        <h3>Recommended V2 Action Stack</h3>
+        <div class="insight-list">
+          <div class="insight red"><strong>1. Separate scale from quality.</strong> Keep sessions, reach, impressions in one cluster and qualified-lead/booking efficiency in another.</div>
+          <div class="insight red"><strong>2. Add source-normalized funnel.</strong> Website → lead → qualified → visit → booking by channel, not only blended totals.</div>
+          <div class="insight amber"><strong>3. Rebuild landing-page measurement.</strong> Use intent-specific pages and tag every campaign to a page objective.</div>
+          <div class="insight amber"><strong>4. Reclassify Meta campaigns.</strong> Label each as Brand / Engagement / Lead Gen / Remarketing to avoid mixed reads.</div>
+          <div class="insight green"><strong>5. Add management thresholds.</strong> Example: bounce > 60% + time on page improving = targeting review, not immediate panic.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>How this V2 should sit inside your original command-centre</h3>
+        <table class="table">
+          <thead><tr><th>Existing Section</th><th>Upgrade in V2</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr><td>Marketing KPIs</td><td>Add quality index + traffic leakage chart</td><td>See if scale is efficient</td></tr>
+            <tr><td>Lead Source Mix</td><td>Add website-assisted source quality overlay</td><td>Identify junk vs real traffic</td></tr>
+            <tr><td>Pipeline</td><td>Add channel contribution to qualified pipeline</td><td>Budget decisions become sharper</td></tr>
+            <tr><td>AI Insights</td><td>Promote into decision triggers with thresholds</td><td>Faster action orientation</td></tr>
+            <tr><td>Alerts</td><td>Add media anomalies and bounce spikes</td><td>Earlier detection</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>V2 Summary</h3>
+      <div class="insight-list">
+        <div class="insight green"><strong>What got better:</strong> traffic scale, visitor depth, time on page, and Meta frequency control.</div>
+        <div class="insight amber"><strong>What needs fixing:</strong> bounce escalation after scale-up, Google conversion recovery, and separation of branding metrics from lead metrics.</div>
+        <div class="insight red"><strong>Executive call:</strong> the business now needs a <em>quality-governed growth dashboard</em>, not just a volume dashboard.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const data = {"websiteLabels": ["Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026"], "websiteSessions": [1742, 2311, 2495, 1548, 1552, 9027, 10633, 9089, 12789, 17465, 15655, 19400, 19749, 20289, 19013, 19984], "websiteVisitors": [1262, 1822, 1956, 1142, 1134, 5081, 7204, 5076, 10576, 16044, 14225, 18024, 18954, 19860, 17815, 18245], "websiteBounce": [32.15, 32.02, 37.27, 27.26, 29.57, 30.55, 30.37, 32.09, 75.86, 71.93, 53.82, 68.39, 71.77, 66.86, 67.45, 66.72], "websiteTime": [0.46, 1.02, 1.54, 2.04, 1.58, 12.54, 19.07, 24.09, 36.6, 46.51, 43.0, 70.42, 62.11, 73.23, 69.56, 71.38], "googleYears": ["2021", "2022", "2023", "2025"], "googleClicks": [90950, 84286, 21593, 8956], "googleImpressions": [4855809, 8056901, 524295, 153978], "googleConversions": [1322, 770, 12, 31], "googleCtr": [1.87, 1.05, 4.12, 5.82], "googleCpc": [14.21, 15.54, 3.81, 3.43], "fbYears": ["2023", "2024", "2025", "2026"], "fbReach": [2781973, 16794847, 11679164, 3898773], "fbImpressions": [19206335, 104102053, 52847056, 17489820], "fbFrequency": [6.9, 6.2, 4.52, 4.49]};
+const chartOpts = {
+  responsive:true,
+  maintainAspectRatio:false,
+  plugins:{legend:{labels:{font:{size:11}}}},
+  scales:{x:{ticks:{font:{size:10}}}, y:{ticks:{font:{size:10}}}}
+};
+function showTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  el.classList.add('active');
+  setTimeout(renderCharts, 60);
+}
+let charts = {};
+function mk(id, cfg) {
+  if (!document.getElementById(id)) return;
+  if (charts[id]) return;
+  charts[id] = new Chart(document.getElementById(id), cfg);
+}
+function renderCharts() {
+  mk('execMix', {
+    type:'bar',
+    data: {
+      labels: ['Dec 2024', 'Mar 2026'],
+      datasets:[
+        {label:'Sessions', data:[data.websiteSessions[0], data.websiteSessions[data.websiteSessions.length-1]], backgroundColor:'#2e75b6'},
+        {label:'Visitors', data:[data.websiteVisitors[0], data.websiteVisitors[data.websiteVisitors.length-1]], backgroundColor:'#5b9bd5'}
+      ]
+    },
+    options: chartOpts
+  });
+  mk('websiteTraffic', {
+    type:'line',
+    data: {
+      labels:data.websiteLabels,
+      datasets:[
+        {label:'Sessions', data:data.websiteSessions, borderColor:'#2e75b6', backgroundColor:'rgba(46,117,182,.12)', fill:true, tension:.28},
+        {label:'Visitors', data:data.websiteVisitors, borderColor:'#70ad47', backgroundColor:'rgba(112,173,71,.10)', fill:true, tension:.28}
+      ]
+    },
+    options: chartOpts
+  });
+  mk('websiteQuality', {
+    type:'line',
+    data: {
+      labels:data.websiteLabels,
+      datasets:[
+        {label:'Bounce Rate %', data:data.websiteBounce, borderColor:'#c0392b', backgroundColor:'rgba(192,57,43,.08)', yAxisID:'y', tension:.28},
+        {label:'Avg Time on Page (sec)', data:data.websiteTime, borderColor:'#d97706', backgroundColor:'rgba(217,119,6,.08)', yAxisID:'y1', tension:.28}
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{labels:{font:{size:11}}}},
+      scales:{
+        x:{ticks:{font:{size:10}}},
+        y:{position:'left', ticks:{font:{size:10}}, title:{display:true,text:'Bounce %'}},
+        y1:{position:'right', grid:{drawOnChartArea:false}, ticks:{font:{size:10}}, title:{display:true,text:'Seconds'}}
+      }
+    }
+  });
+  mk('googleTrend', {
+    type:'bar',
+    data: {
+      labels:data.googleYears,
+      datasets:[
+        {label:'Conversions', data:data.googleConversions, backgroundColor:'#2e75b6'},
+        {label:'Clicks', data:data.googleClicks, type:'line', borderColor:'#70ad47', yAxisID:'y1', tension:.25}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{labels:{font:{size:11}}}},
+      scales:{ y:{ticks:{font:{size:10}}}, y1:{position:'right', grid:{drawOnChartArea:false}, ticks:{font:{size:10}}}, x:{ticks:{font:{size:10}}} }
+    }
+  });
+  mk('googleEfficiency', {
+    type:'line',
+    data: {
+      labels:data.googleYears,
+      datasets:[
+        {label:'CTR %', data:data.googleCtr, borderColor:'#2e75b6', tension:.3},
+        {label:'Avg CPC ₹', data:data.googleCpc, borderColor:'#d97706', tension:.3}
+      ]
+    },
+    options: chartOpts
+  });
+  mk('metaScale', {
+    type:'bar',
+    data: {
+      labels:data.fbYears,
+      datasets:[
+        {label:'Reach', data:data.fbReach, backgroundColor:'#2e75b6'},
+        {label:'Impressions', data:data.fbImpressions, backgroundColor:'#9dc3e6'}
+      ]
+    },
+    options: chartOpts
+  });
+  mk('metaFreq', {
+    type:'line',
+    data: {
+      labels:data.fbYears,
+      datasets:[{label:'Frequency', data:data.fbFrequency, borderColor:'#70ad47', backgroundColor:'rgba(112,173,71,.12)', fill:true, tension:.3}]
+    },
+    options: chartOpts
+  });
+}
+window.addEventListener('load', ()=>setTimeout(renderCharts,120));
+</script>
+</body>
+</html>
